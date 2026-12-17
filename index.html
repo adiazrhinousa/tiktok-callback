@@ -5,25 +5,54 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rhino Social Data Connector</title>
 <style>
-  body{font-family:system-ui,sans-serif;max-width:640px;margin:60px auto;padding:0 20px;color:#222}
-  code{display:block;background:#f3f3f3;padding:12px;border-radius:8px;word-break:break-all;margin:12px 0}
-  button{padding:10px 16px;border:0;border-radius:8px;background:#111;color:#fff;cursor:pointer}
+  :root{--green:#3fae49;--green-dark:#2e8a37;--bg:#0d0d0d;--card:#181818;--line:#2a2a2a;--text:#f2f2f2;--muted:#9a9a9a}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+  .banner{background:var(--green);color:#0d0d0d;padding:14px 24px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:13px;display:flex;justify-content:space-between;align-items:center}
+  .banner span:last-child{font-weight:600;letter-spacing:.06em;opacity:.8}
+  main{flex:1;width:100%;max-width:680px;margin:0 auto;padding:56px 24px}
+  h1{font-size:34px;line-height:1.15;margin:0 0 12px;text-transform:uppercase;letter-spacing:.02em}
+  h1 em{font-style:normal;color:var(--green)}
+  .lede{color:var(--muted);font-size:16px;line-height:1.6;margin:0 0 32px}
+  .card{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--green);border-radius:10px;padding:24px}
+  .card h2{margin:0 0 6px;font-size:14px;text-transform:uppercase;letter-spacing:.1em;color:var(--green)}
+  .card p{margin:8px 0 0;color:var(--muted);font-size:14px;line-height:1.5}
+  .card.err{border-left-color:#e5484d}.card.err h2{color:#e5484d}
+  code{display:block;background:#0d0d0d;border:1px solid var(--line);color:var(--text);padding:14px;border-radius:8px;word-break:break-all;margin:14px 0;font-size:13px}
+  button{padding:11px 20px;border:0;border-radius:6px;background:var(--green);color:#0d0d0d;font-weight:700;text-transform:uppercase;letter-spacing:.06em;cursor:pointer}
+  button:hover{background:var(--green-dark)}
+  .steps{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+  .steps li{display:flex;gap:12px;align-items:baseline;color:var(--muted);font-size:14px}
+  .steps b{color:var(--green);font-size:12px;min-width:22px}
+  footer{border-top:1px solid var(--line);color:var(--muted);font-size:12px;padding:18px 24px;text-align:center}
 </style>
 </head>
 <body>
-<h1>Rhino Social Data Connector</h1>
-<p>Internal reporting tool that reads organic TikTok account and video metrics for Rhino USA's own accounts.</p>
-<div id="out"></div>
+<div class="banner"><span>Rhino USA</span><span>Internal Tool</span></div>
+<main>
+  <h1>Social Data <em>Connector</em></h1>
+  <p class="lede">Internal reporting tool that reads organic TikTok account and video metrics for Rhino USA's own accounts and feeds them into our performance reporting.</p>
+  <div id="out" class="card">
+    <h2>How it works</h2>
+    <ul class="steps">
+      <li><b>01</b>Authorize the Rhino TikTok account through TikTok's sign-in.</li>
+      <li><b>02</b>TikTok redirects back here with a one-time code.</li>
+      <li><b>03</b>The code is exchanged for access so daily metrics can be pulled.</li>
+    </ul>
+  </div>
+</main>
+<footer>Rhino USA · Marketing Analytics · Read-only access to account and video metrics</footer>
 <script>
   const p = new URLSearchParams(location.search);
   const code = p.get('code'), err = p.get('error');
   const out = document.getElementById('out');
   if (code) {
-    out.innerHTML = '<h2>Authorization code</h2><code id="c"></code><button id="b">Copy code</button><p>Paste it into the Apps Script within a few minutes. It expires quickly.</p>';
+    out.innerHTML = '<h2>Authorization code received</h2><code id="c"></code><button id="b">Copy code</button><p>Paste it into the Apps Script within a few minutes. It expires quickly.</p>';
     document.getElementById('c').textContent = code;
-    document.getElementById('b').onclick = () => { navigator.clipboard.writeText(code); document.getElementById('b').textContent = 'Copied!'; };
+    document.getElementById('b').onclick = () => { navigator.clipboard.writeText(code); document.getElementById('b').textContent = 'Copied ✓'; };
   } else if (err) {
-    out.innerHTML = '<h2>Error</h2><code id="c"></code>';
+    out.className = 'card err';
+    out.innerHTML = '<h2>Authorization error</h2><code id="c"></code><p>Check that the redirect URI matches exactly and the account is added as a sandbox target user.</p>';
     document.getElementById('c').textContent = err + ': ' + (p.get('error_description') || '');
   }
 </script>
